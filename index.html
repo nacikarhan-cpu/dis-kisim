@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biyoloji Resimli Soru Çözümü - Naci Karhan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f4f8;
+            color: #1a202c;
+            overflow-x: hidden;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+        }
+
+        .hotspot {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            border: 3px solid white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+        }
+
+        .hotspot:hover {
+            transform: translate(-50%, -50%) scale(1.4);
+            box-shadow: 0 0 20px rgba(255,255,255,0.8);
+        }
+
+        .hotspot-label {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4px 10px;
+            border-radius: 6px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-weight: 700;
+            color: #1a365d;
+            z-index: 20;
+            font-size: 0.75rem;
+        }
+
+        .hotspot:hover .hotspot-label {
+            opacity: 1;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .badge-animation {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        #timer {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        #image-container img {
+            max-height: 70vh;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .correct-answer {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #166534 !important;
+        }
+
+        .wrong-answer {
+            background-color: #fee2e2 !important;
+            border-color: #dc2626 !important;
+            color: #991b1b !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="gradient-bg text-white p-6 shadow-xl">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-tight">🔬 Biyoloji İnteraktif Akademi</h1>
+            <div id="status-bar" class="hidden flex gap-4 items-center">
+                <span id="timer" class="bg-red-500 px-4 py-1 rounded-full font-mono text-lg">00:00</span>
+                <span id="score-display" class="bg-blue-500 px-4 py-1 rounded-full">Soru: 1/20</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto p-4 md:p-8">
+        
+        <!-- Giriş Ekranı -->
+        <div id="home-screen" class="animate-fade-in flex flex-col items-center justify-center space-y-8 mt-12">
+            <div class="text-center max-w-2xl">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Hoş Geldiniz</h2>
+                <p class="text-gray-600 text-lg">Bu uygulama, MEB Maarif Müfredatına uygun olarak "diş yapısını" incelemeniz ve AYT düzeyinde kendinizi test etmeniz için tasarlanmıştır.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
+                <button onclick="showInteraktif()" class="glass-card p-8 text-center hover:scale-105 transition-transform duration-300 shadow-lg group border-b-4 border-blue-500">
+                    <div class="text-5xl mb-4 group-hover:rotate-12 transition-transform">🦷</div>
+                    <h3 class="text-xl font-bold text-blue-800">İnteraktif Diş Yapısı</h3>
+                    <p class="text-gray-500 mt-2">Görsel üzerinden dişin kısımlarını koordinatlarla inceleyin ve biyolojik önemlerini öğrenin.</p>
+                </button>
+
+                <button onclick="startQuiz()" class="glass-card p-8 text-center hover:scale-105 transition-transform duration-300 shadow-lg group border-b-4 border-green-500">
+                    <div class="text-5xl mb-4 group-hover:scale-110 transition-transform">📝</div>
+                    <h3 class="text-xl font-bold text-green-800">Kendini Dene (YKS Pro)</h3>
+                    <p class="text-gray-500 mt-2">AYT Hazırlık 20 soruluk "GENEL SINAV" simülasyonu ile bilginizi ölçün.</p>
+                </button>
+            </div>
+            <div class="text-gray-400 font-medium">Tasarım: Naci Karhan</div>
+        </div>
+
+        <!-- İnteraktif Görsel Ekranı -->
+        <div id="interaktif-screen" class="hidden animate-fade-in">
+            <div class="flex flex-col items-center">
+                <div class="mb-6 flex justify-between items-center w-full max-w-5xl bg-white/50 p-4 rounded-xl shadow-sm">
+                    <button onclick="showHome()" class="bg-gray-200 px-6 py-2 rounded-lg font-bold hover:bg-gray-300 transition-colors">⬅ Ana Menü</button>
+                    <h2 class="text-2xl font-bold text-gray-700 hidden md:block">Dişin Anatomik Yapısı ve Fonksiyonları</h2>
+                    <span class="text-sm text-blue-600 font-bold">Noktalara tıklayarak detaylı bilgi alabilirsiniz.</span>
+                </div>
+                
+                <div class="relative glass-card overflow-hidden inline-block shadow-2xl p-2 bg-white" id="image-container">
+                    <img src="Dis_kisim.jpg" id="dis-img" alt="Diş Yapısı" class="rounded-lg">
+                    <div id="hotspot-layer"></div>
+                </div>
+
+                <div id="info-panel" class="mt-8 p-6 glass-card w-full max-w-2xl text-center hidden border-t-4 shadow-xl">
+                    <h4 id="info-title" class="text-2xl font-bold mb-3"></h4>
+                    <p id="info-content" class="text-gray-700 leading-relaxed text-lg"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sınav Ekranı -->
+        <div id="quiz-screen" class="hidden animate-fade-in max-w-4xl mx-auto">
+            <div class="mb-6 flex justify-between items-center bg-white/50 p-4 rounded-xl shadow-sm">
+                <button onclick="showHome()" class="bg-gray-200 px-6 py-2 rounded-lg font-bold hover:bg-gray-300 transition-colors">⬅ Ana Menü</button>
+                <div id="feedback-message" class="font-bold text-lg hidden"></div>
+                <div class="text-sm font-bold text-gray-500">YKS Hazırlık Modu</div>
+            </div>
+            
+            <div class="glass-card p-8 shadow-2xl relative border-t-4 border-blue-600">
+                <div id="question-container">
+                    <div id="q-category" class="text-sm font-bold text-blue-600 uppercase tracking-widest mb-2">Soru Kategori</div>
+                    <h3 id="q-text" class="text-xl md:text-2xl font-semibold mb-8 text-gray-800 leading-relaxed">Soru metni buraya gelecek.</h3>
+                    
+                    <div id="options-container" class="grid grid-cols-1 gap-4">
+                        <!-- Seçenekler buraya dinamik eklenecek -->
+                    </div>
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-gray-100 flex justify-between items-center">
+                    <button id="prev-btn" onclick="prevQuestion()" class="bg-gray-300 px-6 py-2 rounded-full font-bold opacity-50 cursor-not-allowed transition-all">Geri</button>
+                    <div class="text-gray-400 italic font-medium">Tasarım: Naci Karhan</div>
+                    <button id="next-btn" onclick="nextQuestion()" class="bg-blue-600 text-white px-8 py-2 rounded-full font-bold hover:bg-blue-700 transition-all shadow-md">İleri</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sonuç Ekranı -->
+        <div id="result-screen" class="hidden animate-fade-in flex flex-col items-center">
+            <div class="glass-card p-12 text-center max-w-2xl w-full shadow-2xl border-t-8 border-blue-500">
+                <div id="badge-container" class="mb-6">
+                    <!-- Badge buraya gelecek -->
+                </div>
+                <h2 class="text-4xl font-bold mb-2">Sınav Tamamlandı!</h2>
+                <div id="final-score" class="text-6xl font-black text-blue-600 mb-4">18/20</div>
+                
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="bg-green-100 p-4 rounded-xl">
+                        <p class="text-green-800 text-sm font-bold">Doğru</p>
+                        <p id="correct-count" class="text-3xl font-bold text-green-600">0</p>
+                    </div>
+                    <div class="bg-red-100 p-4 rounded-xl">
+                        <p class="text-red-800 text-sm font-bold">Yanlış</p>
+                        <p id="wrong-count" class="text-3xl font-bold text-red-600">0</p>
+                    </div>
+                </div>
+
+                <div id="evaluation-text" class="text-lg text-gray-600 mb-8 italic leading-relaxed px-4 border-l-4 border-blue-300"></div>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="startQuiz()" class="bg-blue-600 text-white px-10 py-3 rounded-full font-bold text-xl hover:bg-blue-700 shadow-lg transition-transform hover:scale-105">Yeniden Dene</button>
+                    <button onclick="showHome()" class="bg-gray-200 text-gray-700 px-10 py-3 rounded-full font-bold text-xl hover:bg-gray-300 transition-transform hover:scale-105">Ana Menü</button>
+                </div>
+                
+                <div class="mt-8 text-gray-400 italic">Tasarım: Naci Karhan</div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="p-4 text-center text-gray-500 text-sm">
+        <p>2026: <strong>ANKARA</strong> | © 2024 MEB Maarif Müfredatına Uygundur</p>
+    </footer>
+
+    <!-- Ses Efektleri -->
+    <audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+    <audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+
+    <script>
+        // Koordinat Verileri ve Gelişmiş Açıklamalar
+        const koordinatlar = [
+            { label: "Mine", x: 855, y: 302, color: "#00BF62", desc: "Dişin en dış tabakasıdır ve vücudun en sert dokusudur. %97 oranında kalsiyum tuzlarından oluşur. Dişi dış etkenlere karşı korur, içinde sinir bulunmadığı için ağrı duymaz." },
+            { label: "Diş kemiği (Dentin)", x: 855, y: 355, color: "#C0FF73", desc: "Mine tabakasının hemen altında bulunan kemik benzeri sarımtırak tabakadır. Mine kadar sert değildir ancak kemikten daha dayanıklıdır. Dişin ana kütlesini oluşturur ve pulpaya giden uyarıları ileten mikroskobik kanallar içerir." },
+            { label: "Pulpa (Diş Özü)", x: 856, y: 393, color: "#0097B2", desc: "Dişin en içteki yumuşak kısmıdır. Kan damarları ve sinirlerin bulunduğu canlı dokudur. Dişin beslenmesini, büyümesini ve savunmasını sağlar. Buraya ulaşan çürükler şiddetli ağrıya neden olur." },
+            { label: "Diş eti (Gingiva)", x: 856, y: 435, color: "#5DE0E6", desc: "Çene kemiğini ve dişlerin boyun kısmını örten, mukozadan oluşan pembe renkli yumuşak dokudur. Dişlerin çeneye sağlam bir şekilde tutunmasına destek olur ve mikroplara karşı bariyer oluşturur." },
+            { label: "Sinir ve kan damarları", x: 856, y: 510, color: "#FD3331", desc: "Çene kemiği içerisinden gelerek dişin kök ucundan (apikal foramen) pulpaya girerler. Kan damarları dişi beslerken, sinirler dokunma, basınç ve ağrı gibi duyuların beyne iletilmesini sağlar." },
+            { label: "Çene kemiği", x: 856, y: 555, color: "#FF65C3", desc: "Diş köklerinin yuvalandığı kemik dokudur (Alveol kemiği). Dişlerin ağız içinde sabitlenmesini ve çiğneme kuvvetinin dağıtılmasını sağlar." },
+            { label: "Taç", x: 542, y: 343, color: "#8C52FD", desc: "Dişin ağız boşluğunda görülen, diş eti seviyesinin üstünde kalan beyaz kısmıdır. Çiğneme ve konuşma fonksiyonları bu bölge ile gerçekleştirilir." },
+            { label: "Boyun", x: 542, y: 438, color: "#CA6CE6", desc: "Taç ile kökün birleştiği dar bölgedir. Diş eti çizgisiyle sınır oluşturur. Mine tabakasının bittiği ve sement tabakasının başladığı kritik bir geçiş bölgesidir." },
+            { label: "Kök", x: 542, y: 556, color: "#A6A6A6", desc: "Dişin çene kemiği (alveol) içine gömülü olan kısmıdır. Dış yüzeyi 'Sement' adı verilen özel bir doku ile kaplıdır. Dişi çene kemiğine bağlayan periodontal liflerin tutunma noktasıdır." }
+        ];
+
+        // Soru Bankası
+        const questionBankRaw = [
+            {
+                q: "İnsanda sindirim sisteminde görev alan aşağıdaki enzimlerden hangisi pankreastan salgılanmaz?",
+                options: ["Amilaz", "Lipaz", "Tripsinojen", "Erepsin", "Kimotripsinojen"],
+                correct: 3,
+                category: "Sindirim Sistemi"
+            },
+            {
+                q: "Aşağıdaki olaylardan hangisi ince bağırsakta gerçekleşmez?",
+                options: ["Yağların mekanik sindirimi", "Proteinlerin kimyasal sindirimi", "Besinlerin emilimi", "Safra üretimi", "Hormon salgılanması"],
+                correct: 3,
+                category: "Sindirim Sistemi"
+            },
+            {
+                q: "Bir nükleotidin yapısında aşağıdakilerden hangisi bulunamaz?",
+                options: ["Deoksiriboz", "Fosfat", "Urasil", "Amino asit", "Guanin"],
+                correct: 3,
+                category: "Nükleik Asitler"
+            },
+            {
+                q: "Fotosentezin ışığa bağımlı evresinde aşağıdakilerden hangisi üretilmez?",
+                options: ["ATP", "NADPH", "Oksijen", "Glikoz", "Elektron"],
+                correct: 3,
+                category: "Fotosentez"
+            },
+            {
+                q: "İnsanda kan proteinlerinden biri olan albuminin temel görevi nedir?",
+                options: ["Oksijen taşımak", "Kanın ozmotik basıncını ayarlamak", "Pıhtılaşmayı sağlamak", "Bağışıklığı sağlamak", "Hormon taşımak"],
+                correct: 1,
+                category: "Dolaşım Sistemi"
+            },
+            {
+                q: "Aşağıdaki organellerden hangisi kendine ait DNA, RNA ve ribozom taşır?",
+                options: ["Lizozom", "Mitokondri", "Golgi", "Endoplazmik Retikulum", "Sentrozom"],
+                correct: 1,
+                category: "Hücre Bilimi"
+            },
+            {
+                q: "Bitkilerde suyun kökten yapraklara taşınmasında en etkili kuvvet hangisidir?",
+                options: ["Kılcallık", "Kök basıncı", "Terleme-Kohezyon", "Aktif taşıma", "Difüzyon"],
+                correct: 2,
+                category: "Bitki Biyolojisi"
+            },
+            {
+                q: "Sağlıklı bir insanda idrarın yapısında aşağıdakilerden hangisi bulunamaz?",
+                options: ["Üre", "Su", "Kreatinin", "Glikoz", "B ve C vitaminleri"],
+                correct: 3,
+                category: "Boşaltım Sistemi"
+            },
+            {
+                q: "Spermatogenez sırasında oluşan hücrelerin hangisi haploit (n) kromozomludur?",
+                options: ["Spermatogonium", "Birincil spermatosit", "İkincil spermatosit", "Sertoli hücresi", "Leydig hücresi"],
+                correct: 2,
+                category: "Üreme Sistemi"
+            },
+            {
+                q: "Hücre zarından madde geçişlerinde hangisi ATP harcanmasını gerektirmez?",
+                options: ["Kolaylaştırılmış difüzyon", "Aktif taşıma", "Endositoz", "Ekzositoz", "Fagositoz"],
+                correct: 0,
+                category: "Hücre Bilimi"
+            },
+            {
+                q: "Karaciğerin görevleri ile ilgili hangisi yanlıştır?",
+                options: ["Safra üretmek", "Glikojeni depolamak", "Amonyağı üreye çevirmek", "Sindirim enzimi üretmek", "Bazı vitaminleri depolamak"],
+                correct: 3,
+                category: "Sindirim Sistemi"
+            },
+            {
+                q: "DNA replikasyonu sırasında DNA parçalarını birleştiren enzim hangisidir?",
+                options: ["DNA Polimeraz", "DNA Ligaz", "Helikaz", "RNA Polimeraz", "Restriksiyon endonükleaz"],
+                correct: 1,
+                category: "Genetik"
+            },
+            {
+                q: "Soluk alıp verme hızını denetleyen temel merkez hangisidir?",
+                options: ["Beyincik", "Omurilik soğanı", "Orta beyin", "Talamus", "Hipotalamus"],
+                correct: 1,
+                category: "Solunum Sistemi"
+            },
+            {
+                q: "Kas kasılması sırasında (Huxley Kayan İplikler Modeli) hangisinin boyu değişmez?",
+                options: ["I bandı", "H bandı", "Sarkomer", "A bandı", "İki Z çizgisi arası"],
+                correct: 3,
+                category: "Destek ve Hareket"
+            },
+            {
+                q: "Gözde net görüntünün oluştuğu bölge hangisidir?",
+                options: ["Kör nokta", "Sarı benek", "İris", "Göz merceği", "Saydam tabaka"],
+                correct: 1,
+                category: "Duyu Organları"
+            },
+            {
+                q: "Böbrek üstü bezinden salgılanan kortizol hormonunun temel etkisi nedir?",
+                options: ["Kan basıncını düşürmek", "Protein ve yağlardan glikoz sentezini artırmak", "Sodyum emilimini azaltmak", "Kalsiyum miktarını artırmak", "Sütü salgılatmak"],
+                correct: 1,
+                category: "Endokrin Sistem"
+            },
+            {
+                q: "Aşağıdaki canlı gruplarından hangisi üretici (ototrof) değildir?",
+                options: ["Siyanobakteriler", "Algler", "Öglena", "Mantarlar", "Eğrelti otları"],
+                correct: 3,
+                category: "Ekoloji"
+            },
+            {
+                q: "Hücresel solunumda glikoliz evresi nerede gerçekleşir?",
+                options: ["Mitokondri matriksi", "Krista", "Sitoplazma", "Kloroplast", "Çekirdek"],
+                correct: 2,
+                category: "Enerji Dönüşümleri"
+            },
+            {
+                q: "Bağışıklıkta görev alan T-lenfositler nerede olgunlaşır?",
+                options: ["Kemik iliği", "Timus bezi", "Dalak", "Lenf düğümleri", "Karaciğer"],
+                correct: 1,
+                category: "Bağışıklık Sistemi"
+            },
+            {
+                q: "Dişin yapısında bulunan 'Dentin' tabakası hakkında hangisi doğrudur?",
+                options: ["En dış sert tabakadır", "Kemik doku benzeri bir yapıdadır", "Sinirlerin bulunduğu merkezdir", "Görünen beyaz kısımdır", "Hormon salgılar"],
+                correct: 1,
+                category: "Sindirim Sistemi"
+            }
+        ];
+
+        let questionBank = [];
+        let currentQuestion = 0;
+        let userAnswers = Array(20).fill(null);
+        let timerSeconds = 0;
+        let timerInterval;
+
+        function showHome() {
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('interaktif-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('status-bar').classList.add('hidden');
+            clearInterval(timerInterval);
+        }
+
+        function showInteraktif() {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('interaktif-screen').classList.remove('hidden');
+            document.getElementById('info-panel').classList.add('hidden');
+            initHotspots();
+        }
+
+        function initHotspots() {
+            const container = document.getElementById('hotspot-layer');
+            container.innerHTML = '';
+            const naturalWidth = 1400; 
+            const naturalHeight = 900;
+
+            koordinatlar.forEach((point) => {
+                const el = document.createElement('div');
+                el.className = 'hotspot';
+                el.style.backgroundColor = point.color;
+                
+                const xPercent = (point.x / naturalWidth) * 100;
+                const yPercent = (point.y / naturalHeight) * 100;
+
+                el.style.left = xPercent + '%';
+                el.style.top = yPercent + '%';
+
+                const label = document.createElement('div');
+                label.className = 'hotspot-label';
+                label.innerText = point.label;
+                el.appendChild(label);
+
+                el.onclick = () => {
+                    const panel = document.getElementById('info-panel');
+                    panel.classList.remove('hidden');
+                    panel.style.borderTopColor = point.color;
+                    document.getElementById('info-title').innerText = point.label;
+                    document.getElementById('info-title').style.color = point.color;
+                    document.getElementById('info-content').innerText = point.desc;
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                };
+
+                container.appendChild(el);
+            });
+        }
+
+        function startQuiz() {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('status-bar').classList.remove('hidden');
+            document.getElementById('feedback-message').classList.add('hidden');
+            
+            questionBank = [...questionBankRaw].sort(() => Math.random() - 0.5);
+            
+            currentQuestion = 0;
+            userAnswers = Array(20).fill(null);
+            timerSeconds = 0;
+            updateTimerDisplay();
+            startTimer();
+            displayQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (timerSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('timer').innerText = `${mins}:${secs}`;
+        }
+
+        function displayQuestion() {
+            const q = questionBank[currentQuestion];
+            const feedbackEl = document.getElementById('feedback-message');
+            document.getElementById('q-category').innerText = q.category;
+            document.getElementById('q-text').innerText = `${currentQuestion + 1}. ${q.q}`;
+            document.getElementById('score-display').innerText = `Soru: ${currentQuestion + 1}/20`;
+
+            const optContainer = document.getElementById('options-container');
+            optContainer.innerHTML = '';
+
+            const alphabet = ['A', 'B', 'C', 'D', 'E'];
+            const isAnswered = userAnswers[currentQuestion] !== null;
+
+            if (isAnswered) {
+                feedbackEl.classList.remove('hidden');
+                if (userAnswers[currentQuestion] === q.correct) {
+                    feedbackEl.innerText = "✅ Tebrikler! Doğru cevap.";
+                    feedbackEl.className = "font-bold text-lg text-green-600";
+                } else {
+                    feedbackEl.innerText = `❌ Yanlış. Doğru cevap: ${alphabet[q.correct]}`;
+                    feedbackEl.className = "font-bold text-lg text-red-600";
+                }
+            } else {
+                feedbackEl.classList.add('hidden');
+            }
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                const isCorrect = idx === q.correct;
+                const isSelected = userAnswers[currentQuestion] === idx;
+                
+                let btnBaseClass = "p-4 text-left border-2 rounded-xl transition-all font-medium flex items-center gap-4 ";
+                let iconBaseClass = "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ";
+                let iconContent = alphabet[idx];
+
+                if (isAnswered) {
+                    btn.disabled = true;
+                    if (isCorrect) {
+                        btnBaseClass += "correct-answer shadow-md ";
+                        iconBaseClass += "bg-green-600 text-white ";
+                        iconContent = "✓";
+                    } else if (isSelected) {
+                        btnBaseClass += "wrong-answer shadow-md ";
+                        iconBaseClass += "bg-red-600 text-white ";
+                        iconContent = "✕";
+                    } else {
+                        btnBaseClass += "border-gray-100 opacity-50 ";
+                        iconBaseClass += "bg-gray-100 text-gray-400 ";
+                    }
+                } else {
+                    btnBaseClass += "border-gray-200 hover:border-blue-300 hover:bg-gray-50 ";
+                    iconBaseClass += "bg-gray-200 ";
+                }
+
+                btn.className = btnBaseClass;
+                btn.innerHTML = `<span class="${iconBaseClass}">${iconContent}</span> ${opt}`;
+                btn.onclick = () => selectOption(idx);
+                optContainer.appendChild(btn);
+            });
+
+            const prevBtn = document.getElementById('prev-btn');
+            prevBtn.disabled = currentQuestion === 0;
+            prevBtn.className = `px-6 py-2 rounded-full font-bold transition-all ${prevBtn.disabled ? 'bg-gray-300 opacity-50 cursor-not-allowed' : 'bg-gray-200 hover:bg-gray-300'}`;
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.innerText = (currentQuestion === 19) ? "Sınavı Bitir" : "İleri";
+        }
+
+        function selectOption(idx) {
+            if (userAnswers[currentQuestion] !== null) return;
+            userAnswers[currentQuestion] = idx;
+            
+            const isCorrect = idx === questionBank[currentQuestion].correct;
+            try {
+                if (isCorrect) {
+                    document.getElementById('sound-correct').play();
+                } else {
+                    document.getElementById('sound-wrong').play();
+                }
+            } catch(e) {}
+
+            displayQuestion();
+        }
+
+        function nextQuestion() {
+            if(currentQuestion < 19) {
+                currentQuestion++;
+                displayQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if(currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('status-bar').classList.add('hidden');
+
+            let corrects = 0;
+            let wrongs = 0;
+
+            userAnswers.forEach((ans, i) => {
+                if(ans === questionBank[i].correct) corrects++;
+                else if(ans !== null) wrongs++;
+            });
+
+            document.getElementById('final-score').innerText = `${corrects}/20`;
+            document.getElementById('correct-count').innerText = corrects;
+            document.getElementById('wrong-count').innerText = wrongs;
+
+            const evalText = document.getElementById('evaluation-text');
+            const badgeContainer = document.getElementById('badge-container');
+            
+            let message = "";
+            let badge = "";
+
+            if(corrects >= 18) {
+                message = "Olağanüstü! Biyoloji senin için bir yaşam biçimi olmuş. AYT'de bu performansla fark yaratacaksın.";
+                badge = `<div class="text-7xl badge-animation">🏆</div><div class="text-yellow-600 font-black mt-2 text-2xl uppercase">Biyoloji Şampiyonu</div>`;
+            } else if(corrects >= 14) {
+                message = "Harika bir performans! Konu hakimiyetin çok iyi, sadece birkaç ufak dikkatsizlik var. Hedefe çok yakınsın.";
+                badge = `<div class="text-7xl badge-animation">🥇</div><div class="text-gray-500 font-black mt-2 text-2xl uppercase">Biyoloji Uzmanı</div>`;
+            } else if(corrects >= 10) {
+                message = "İyi gidiyorsun, ancak bazı temel kavramları tekrar etmen netlerini daha da artıracaktır. Çalışmaya devam!";
+                badge = `<div class="text-7xl badge-animation">🥈</div><div class="text-orange-600 font-black mt-2 text-2xl uppercase">Gelişen Biyolog</div>`;
+            } else {
+                message = "Biyoloji keşfedilmeyi bekleyen bir hazine. MEB kazanımlarına göre tekrar yaparsan hızla yükselebilirsin.";
+                badge = `<div class="text-7xl badge-animation">📚</div><div class="text-blue-800 font-black mt-2 text-2xl uppercase">Biyoloji Yolcusu</div>`;
+            }
+
+            evalText.innerText = message;
+            badgeContainer.innerHTML = badge;
+        }
+
+        window.onload = showHome;
+    </script>
+</body>
+</html>
